@@ -232,6 +232,16 @@ describe "style/prefer-terse-imports", ->
       source := 'import d from "./d.json" with { type: "json" }\n'
       expect(fix(source).fixedSource ?? source).toBe(source)
 
+    it "does not take an import attribute's string for an unquoted path", ->
+      source := 'd from ./d.json with type: "json"\n'
+      res := fix(source)
+      expect(res.diagnostics.filter((d) -> d.ruleId is RULE)).toEqual([])
+      expect(res.fixedSource ?? source).toBe(source)
+
+    it "still drops the import keyword before an unquoted path with an attribute", ->
+      source := 'import d from ./d.json with type: "json"\n'
+      expect(expectEquivalent(source)).toBe('d from ./d.json with type: "json"\n')
+
     it "skips dynamic import()", ->
       source := 'x := await import("./m")\n'
       expect(fix(source).fixedSource ?? source).toBe(source)

@@ -401,6 +401,21 @@ describe "Configuration matrix", ->
 
         await fs.rm(tmpDir, { recursive: true, force: true })
 
+    it "finds the nearest config in a parent folder", ->
+      root := await fs.mkdtemp(path.join(os.tmpdir(), "civet-clint-civet-parent-"))
+      pkg := path.join(root, "packages", "a")
+      nested := path.join(root, "tools", "b")
+      await fs.mkdir(pkg, { recursive: true })
+      await fs.mkdir(nested, { recursive: true })
+      await fs.writeFile(path.join(root, "civetconfig.json"), JSON.stringify({ parseOptions: { coffeeEq: true } }))
+      await fs.writeFile(path.join(nested, "civet.json"), JSON.stringify({ parseOptions: { autoLet: true } }))
+
+      expect(findCivetConfigFile(pkg)).toBe(path.join(root, "civetconfig.json"))
+      expect(loadCivetConfig(undefined, pkg).dial.coffeeEq).toBe(true)
+      expect(findCivetConfigFile(nested)).toBe(path.join(nested, "civet.json"))
+
+      await fs.rm(root, { recursive: true, force: true })
+
     it "extracts the dial and retains top-level CompileOptions", ->
       tmpDir := await fs.mkdtemp(path.join(os.tmpdir(), "civet-clint-split-"))
       await fs.writeFile(path.join(tmpDir, "civet.json"), JSON.stringify({

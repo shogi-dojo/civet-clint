@@ -5,6 +5,22 @@ All notable changes to `civet-clint` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.1] - 2026-12-01
+
+### Fixed
+
+- **`style/prefer-terse-imports` no longer reads an import attribute as the module path.**
+  With an unquoted path, `d from ./d.json with type: "json"` was reported as
+  "Unquote the module path 'json'", and `clint fix` would have broken the import.
+  Strings inside `with`/`assert` are now skipped.
+
+### Changed
+
+- **The Civet config is found in parent folders too.** Without a `civetConfig` in
+  `clint.config.json`, Clint uses the nearest `civet.json`, `civetconfig.json` or
+  `.civetconfig.json` from the working folder up, as Civet does. A package in a
+  monorepo picks up the root's dialect without `"civetConfig": "../../../civetconfig.json"`.
+
 ## [0.9.0] - 2026-11-05
 
 ### Added
