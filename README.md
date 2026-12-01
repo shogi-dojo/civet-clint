@@ -56,7 +56,8 @@ Add a `clint.config.json` to choose a preset:
 | `coffee-to-standard` | Migrating off the CoffeeScript options toward standard Civet. |
 
 Clint uses your project's `@danielx/civet` (it bundles `0.11.16` as a fallback) and
-reads your `civet.json`.
+reads your Civet config (`civet.json`, `civetconfig.json` or `.civetconfig.json`), the nearest
+one from the working folder up, so a monorepo package uses the root's without naming it.
 
 ## Docs
 

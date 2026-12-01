@@ -22,8 +22,11 @@ function isSafeToUnquote(spec: string): boolean
 
 function collectParts(node: any, tree: SyntaxTree)
   var importKeywordTok: any = undefined
-  var specifierNode: any = undefined
   var hasBindings = false
+  // A string inside an import attribute (`with type: "json"`) is not the module path. With an
+  // unquoted path it is the only string there, so taking the first string would report "json".
+  attributes: { start: number, end: number }[] := []
+  strings: any[] := []
 
   tree.visit node, (value) ->
     return unless value? and typeof value is "object"
@@ -33,9 +36,16 @@ function collectParts(node: any, tree: SyntaxTree)
           importKeywordTok = value
       when "Declaration"
         hasBindings = true
+      when "ImportAssertion"
+        span := tree.range(value)
+        attributes.push span if span?
       when "StringLiteral"
-        if not specifierNode?
-          specifierNode = value
+        strings.push value
+
+  inAttribute := (value: any) ->
+    span := tree.range(value)
+    span? and attributes.some (attr) -> span.start >= attr.start and span.end <= attr.end
+  specifierNode := strings.find (value) -> not inAttribute value
 
   // Civet 0.11.5 represents keywords as plain source tokens rather than named
   // Keyword nodes. Keep the typed-node path for newer ASTs and fall back to the

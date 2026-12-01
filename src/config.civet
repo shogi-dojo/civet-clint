@@ -219,17 +219,23 @@ export function loadExceptions(explicitPath: string | undefined, baseDir: string
     entries.push({ file: path.resolve(dir, item.file), item.rule, item.line, item.text, item.reason })
   { path: resolved, entries }
 
+// The nearest Civet config, from `cwd` up through its parents, as Civet's own loader finds it:
+// a workspace package in a monorepo picks up the root's civetconfig.json without naming it.
 export function findCivetConfigFile(cwd: string = process.cwd()): string | undefined
   candidates := [
     "civet.json"
     "civetconfig.json"
     ".civetconfig.json"
   ]
-  for candidate of candidates
-    p := path.resolve(cwd, candidate)
-    if fs.existsSync(p)
-      return p
-  undefined
+  var dir = path.resolve(cwd)
+  loop
+    for candidate of candidates
+      p := path.join(dir, candidate)
+      if fs.existsSync(p)
+        return p
+    parent := path.dirname(dir)
+    return undefined if parent is dir
+    dir = parent
 
 // Load and split a `civet.json` into the compiler dial (`parseOptions`) and the
 // retained top-level `CompileOptions`. An explicitly configured `civetConfig` that

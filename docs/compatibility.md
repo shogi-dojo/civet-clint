@@ -14,7 +14,7 @@ This document outlines the supported runtime environments, compiler dependencies
 | **Presets** | `default`, `coffee-react`, `coffee-to-standard` | Neutral style, Coffee/React style, and a transitional CoffeeScript-to-standard migration path. |
 | **Frameworks** | React and Solid (JSX) | JSX attribute rewrites are dial-independent; the class shorthand follows the active `react` option. |
 | **Config Discovery** | `clint.config.json`, `.clintrc.json`, `.clint.json` | Auto-discovered in order from the repository root. Custom config paths supported via `--config <path>`. |
-| **Civet Config Adapter** | `civet.json`, `civetconfig.json`, `.civetconfig.json` | Clint auto-discovers these three static JSON names; broader Civet config formats are not yet supported. |
+| **Civet Config Adapter** | `civet.json`, `civetconfig.json`, `.civetconfig.json` | Clint auto-discovers these three static JSON names, the nearest from the working folder up; broader Civet config formats are not yet supported. |
 | **Interfaces** | CLI (`clint`), Node.js ESM API, Plugin API | Full CLI suite, typed programmatic exports, and modular `RuleRegistry` / `Plugin` interfaces. |
 
 ---
@@ -39,7 +39,7 @@ Clint automatically discovers the following configuration files in order:
 For non-standard paths or names, pass `-c` / `--config <path>`.
 
 ### Civet Project Configuration
-Clint's current adapter auto-discovers and reads `civet.json`, `civetconfig.json`, or `.civetconfig.json`. The dotted `.civetconfig.json` form is recognized by Civet 0.11.15's official config loader as well as by Clint. `civet.json` remains supported for existing Clint consumers, but it is not one of Civet's standard config names.
+Clint's current adapter auto-discovers and reads `civet.json`, `civetconfig.json`, or `.civetconfig.json`: the nearest one, looking in the working folder and then each parent. A `civetConfig` in `clint.config.json` still overrides the search. The dotted `.civetconfig.json` form is recognized by Civet 0.11.15's official config loader as well as by Clint. `civet.json` remains supported for existing Clint consumers, but it is not one of Civet's standard config names.
 
 > [!NOTE]
 > **Scope of Civet Config Support:**
